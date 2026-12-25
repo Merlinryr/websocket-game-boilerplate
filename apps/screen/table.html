@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>Dev Table — Signal &amp; Roll</title>
+    <style>
+      .table-toolbar { padding: 1rem; display: grid; gap: 0.75rem; }
+      .table-phones { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1rem; padding: 1rem; }
+      .table-phones iframe { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); }
+      .table-toolbar .dev { position: static; width: auto; max-height: none; }
+    </style>
+  </head>
+  <body>
+    <div id="table-app"></div>
+    <script type="module" src="/src/table.ts"></script>
+  </body>
+</html>

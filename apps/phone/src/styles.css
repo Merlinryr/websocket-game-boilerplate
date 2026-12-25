@@ -1,0 +1,196 @@
+#app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.phone-bar {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.phone-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.header-actions .btn {
+  min-height: 36px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.my-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.my-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 110px;
+}
+
+.timer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.clock {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.toast:empty {
+  display: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 15%, var(--surface));
+}
+
+main {
+  padding: 1rem;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+main[inert] {
+  opacity: 0.55;
+}
+
+.view-shell {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.stack-tight {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+input, select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.code-input {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.list-row.me {
+  border-color: var(--team, var(--accent));
+}
+
+.grow {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.wrap-text {
+  overflow-wrap: anywhere;
+}
+
+.choice-btn {
+  display: grid;
+  justify-items: start;
+  text-align: left;
+  width: 100%;
+  gap: 0.15rem;
+  padding: 0.75rem 0.9rem;
+}
+
+.status-line {
+  padding: 0.4rem 0;
+}
+
+.beat-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(5, 8, 13, 0.84);
+}
+
+.beat-card {
+  width: min(100%, 380px);
+  display: grid;
+  gap: 0.85rem;
+  text-align: center;
+  border-color: var(--accent);
+}
+
+.beat-line {
+  display: block;
+}
+
+.die-result {
+  font-family: var(--mono);
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.roll-btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.1rem;
+}

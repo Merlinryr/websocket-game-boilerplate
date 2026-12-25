@@ -1,0 +1,15 @@
+{
+  "name": "@game/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@game/protocol": "workspace:*",
+    "@game/rules": "workspace:*",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.18.1",
+    "vite": "^6.2.0"
+  }
+}

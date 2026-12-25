@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "name": "stage",
+      "type": "Renderer",
+      "stages": {
+        "draw": [
+          { "name": "Backdrop" },
+          { "name": "Bloom" }
+        ]
+      }
+    }
+  ],
+  "output": "stage",
+  "settings": {
+    "backdrop": { "speed": 0.4, "glow": 0.55, "pulse": 0.35 },
+    "bloom": { "intensity": 0.28, "threshold": 0.65, "knee": 0.3, "radius": 1 },
+    "grade": { "exposure": 1, "saturation": 1.15, "contrast": 1.05, "vignette": 0.35, "grain": 0.008 }
+  }
+}

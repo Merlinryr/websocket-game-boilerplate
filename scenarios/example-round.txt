@@ -1,0 +1,13 @@
+# Three-player clash on high with a low secret bonus
+new 3 7 rounds=2
+ready
+dice 2 5 4
+ana choose high
+ben choose high
+chloe choose low
+ready
+expect phase discuss
+expect round 2
+expect ana 0 secret=0
+expect ben 2 secret=0
+expect chloe 2 secret=1

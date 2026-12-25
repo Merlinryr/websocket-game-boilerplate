@@ -1,0 +1,11 @@
+# Two-player tie scoring and hidden secret bonus before game over
+new 2 1 rounds=2
+ready
+dice 4 4
+ana choose low
+ben choose low
+ready
+expect phase discuss
+expect round 2
+expect ana 2 secret=1
+expect ben 2 secret=1

@@ -1,0 +1,20 @@
+{
+  "name": "@game/screen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@game/protocol": "workspace:*",
+    "@game/ui": "workspace:*",
+    "hephaestos-core": "1.0.0"
+  },
+  "devDependencies": {
+    "@webgpu/types": "^0.1.74",
+    "typescript": "^5.9.3",
+    "vite": "^6.2.0"
+  }
+}

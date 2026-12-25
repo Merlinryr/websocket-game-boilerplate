@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "web",
+      "name": "game",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["tools/serve.mjs"],
-      "port": 8080
+      "runtimeArgs": ["apps/server/src/dev.ts"],
+      "port": 3000
     }
   ]
 }

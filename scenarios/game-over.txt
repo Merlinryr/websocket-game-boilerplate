@@ -1,0 +1,11 @@
+# One-round game reaching over with revealed secret bonus
+new 2 3 rounds=1
+ready
+dice 6 1
+ana choose low
+ben choose mid
+ready
+expect phase over
+expect winners ana
+expect ana 2 secret=1
+expect ben 1 secret=0
