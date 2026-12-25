@@ -1,5 +1,5 @@
 import {
-  applyDocumentLang, createLink, detectLang, formatError, getMessages, saveLang,
+  applyDocumentLang, createLink, detectLang, formatError, getMessages, resolveWsUrl, saveLang,
   type ErrorCode, type ErrorParams, type GameEvent, type GameView, type Lang, type Link, type LinkStatus, type LinkStorage, type LobbyView, type Messages, type PlayerId, type ServerMessage, type TimerMode,
 } from "@game/protocol";
 import { playSound } from "@game/ui";
@@ -120,7 +120,7 @@ export function startScreen({ board, storageKey, storage = "local", broadcast = 
   }
 
   const link = createLink({
-    url: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`,
+    url: resolveWsUrl("ws", location.href),
     storageKey,
     storage,
     onStatus(status) {

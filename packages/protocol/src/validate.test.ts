@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   BEATS, DEFAULT_CONFIG, MAX_MESSAGE_BYTES, MAX_NAME_LEN, MAX_WHISPER_LEN, TIMERS,
-  createLink, parseClientMessage, parseServerMessage, scaleBeats, scaleMs, scaleTimers,
+  createLink, parseClientMessage, parseServerMessage, resolveWsUrl, scaleBeats, scaleMs, scaleTimers,
   type ClientMessage, type LinkOptions, type LinkStatus, type ServerMessage,
 } from "./index.ts";
 
@@ -312,4 +312,13 @@ test("link: wake reconnects, probes silent sockets, and removes listeners on clo
   win.dispatchEvent(new Event("online"));
   win.dispatchEvent(new Event("pageshow"));
   assert.equal(FakeSocket.all.length, 3);
+});
+
+test("resolveWsUrl supports root and nested subroutes", () => {
+  assert.equal(resolveWsUrl("ws", "http://localhost:3000/"), "ws://localhost:3000/ws");
+  assert.equal(resolveWsUrl("ws", "http://localhost:3000/table"), "ws://localhost:3000/ws");
+  assert.equal(resolveWsUrl("../ws", "http://localhost:3000/phone/?code=ABCD"), "ws://localhost:3000/ws");
+  assert.equal(resolveWsUrl("ws", "https://merlinroyer.com/play/"), "wss://merlinroyer.com/play/ws");
+  assert.equal(resolveWsUrl("../ws", "https://merlinroyer.com/play/phone/?code=ABCD&lang=fr"), "wss://merlinroyer.com/play/ws");
+  assert.equal(resolveWsUrl("../ws", "https://merlinroyer.com/games/signal/phone/?code=ABCD"), "wss://merlinroyer.com/games/signal/ws");
 });

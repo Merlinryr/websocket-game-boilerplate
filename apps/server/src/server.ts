@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { MAX_MESSAGE_BYTES, parseClientMessage, ROOM_NOT_FOUND, type ClientMessage, type CodedError } from "@game/protocol";
 import { WebSocketServer, type WebSocket } from "ws";
 import { DEV_PRESETS, listScenarios } from "./devPresets.ts";
-import { buildBaseUrl, type BaseUrlOptions } from "./network.ts";
+import { basePathOf, buildBaseUrl, type BaseUrlOptions } from "./network.ts";
 import { Room, type Client } from "./room.ts";
 
 export type GameServerOptions = Omit<BaseUrlOptions, "tls"> & {
@@ -78,10 +78,17 @@ async function sendFile(res: ServerResponse, dir: string, path: string) {
 }
 
 export async function createGameServer({
-  port = 0, host = "0.0.0.0", publicUrl, lanHost, tls, devMode = false, timerScale = 1, beatScale = 1,
+  port = 0, host = "0.0.0.0", publicUrl, lanHost, basePath, tls, devMode = false, timerScale = 1, beatScale = 1,
   emptyRoomTtlMs = 5 * 60_000, inactiveAfterMs, wrongCodeBaseDelayMs = 250, pingIntervalMs = 15_000, trustProxy = false,
   staticPhoneDir = dist("phone"), staticScreenDir = dist("screen"), middleware,
 }: GameServerOptions = {}) {
+  const prefix = basePathOf({ basePath, publicUrl });
+  const stripPrefix = (path: string): string | undefined => {
+    if (!prefix) return path;
+    if (path === prefix) return "";
+    if (path.startsWith(`${prefix}/`)) return path.slice(prefix.length);
+    return undefined;
+  };
   const rooms = new Map<string, Room>();
   const attemptsByAddress = new Map<string, Attempts>();
   const dev = devMode ? { devPresets: DEV_PRESETS, scenarios: listScenarios() } : undefined;
@@ -93,10 +100,16 @@ export async function createGameServer({
     if (path === "/health") return reply(res, 200, JSON.stringify({ ok: true, rooms: rooms.size }), "application/json");
     if (middleware) return middleware(req, res);
     if (req.method !== "GET" && req.method !== "HEAD") return reply(res, 405, "Method not allowed");
-    if (/^\/table(\.html$|\/|$)/.test(path)) return reply(res, 404, "Not found");
-    if (path === "/phone") return void res.writeHead(302, { location: `/phone/${search}` }).end();
-    if (path.startsWith("/phone/")) return void sendFile(res, staticPhoneDir, path.slice("/phone".length));
-    void sendFile(res, staticScreenDir, path);
+    if (prefix && (path === "/" || path === prefix)) {
+      return void res.writeHead(302, { location: `${prefix}/${search}` }).end();
+    }
+    const local = stripPrefix(path);
+    if (!local) return reply(res, 404, "Not found");
+    if (local === "/health") return reply(res, 200, JSON.stringify({ ok: true, rooms: rooms.size }), "application/json");
+    if (/^\/table(\.html$|\/|$)/.test(local)) return reply(res, 404, "Not found");
+    if (local === "/phone") return void res.writeHead(302, { location: `${prefix}/phone/${search}` }).end();
+    if (local.startsWith("/phone/")) return void sendFile(res, staticPhoneDir, local.slice("/phone".length));
+    void sendFile(res, staticScreenDir, local);
   };
   const server = tls ? createTlsServer(tls, onRequest) : createServer(onRequest);
   const sockets = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES * 8 });
@@ -114,14 +127,21 @@ export async function createGameServer({
   pingTimer?.unref?.();
 
   server.on("upgrade", (req, socket, head) => {
-    if (urlOf(req)?.path === "/ws") sockets.handleUpgrade(req, socket, head, (ws) => connect(ws, addressOf(req)));
+    const path = urlOf(req)?.path;
+    const local = path ? stripPrefix(path) : undefined;
+    if (local === "/ws") sockets.handleUpgrade(req, socket, head, (ws) => connect(ws, addressOf(req)));
     // In dev mode, other upgrade paths belong to Vite HMR.
     else if (!middleware) socket.destroy();
   });
 
   function addressOf(req: IncomingMessage): string {
-    const forwarded = trustProxy ? String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim() : "";
-    return forwarded || (req.socket.remoteAddress ?? "unknown");
+    if (trustProxy) {
+      const cfIp = String(req.headers["cf-connecting-ip"] ?? "").trim();
+      if (cfIp) return cfIp;
+      const forwarded = String(req.headers["x-forwarded-for"] ?? "").split(",")[0]!.trim();
+      if (forwarded) return forwarded;
+    }
+    return req.socket.remoteAddress ?? "unknown";
   }
 
   function connect(ws: WebSocket, address: string) {
@@ -235,13 +255,14 @@ export async function createGameServer({
     throw error;
   });
   const listening = (server.address() as AddressInfo).port;
-  const baseUrl = buildBaseUrl(listening, { publicUrl, lanHost, tls });
+  const baseUrl = buildBaseUrl(listening, { publicUrl, lanHost, basePath: prefix, tls });
 
   return {
     server,
     port: listening,
     host,
     baseUrl,
+    basePath: prefix,
     roomCount: () => rooms.size,
     hasRoom: (code: string) => rooms.has(code),
     async close() {

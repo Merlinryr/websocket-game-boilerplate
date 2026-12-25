@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 
 /** `table.html` is dev-only: never add it to `rollupOptions.input`. */
 export default defineConfig({
-  base: "/",
+  base: "./",
   build: {
     outDir: "dist",
     emptyOutDir: true,

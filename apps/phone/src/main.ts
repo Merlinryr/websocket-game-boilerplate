@@ -1,7 +1,7 @@
 import "@game/ui/theme.css";
 import "./styles.css";
 import {
-  applyDocumentLang, createLink, detectLang, formatError, getMessages, MAX_NAME_LEN, saveLang,
+  applyDocumentLang, createLink, detectLang, formatError, getMessages, MAX_NAME_LEN, resolveWsUrl, saveLang,
   type ErrorCode, type ErrorParams, type Lang, type Link, type PlayerView, type ServerMessage,
 } from "@game/protocol";
 import { playerColor, playSound } from "@game/ui";
@@ -85,7 +85,7 @@ function setLang(next: Lang) {
 
 function connect(): Link {
   return createLink({
-    url: `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`,
+    url: resolveWsUrl("../ws", location.href),
     storageKey: `game-phone-${slot ?? "main"}`,
     storage: slot ? "session" : "local",
     onMessage: receive,

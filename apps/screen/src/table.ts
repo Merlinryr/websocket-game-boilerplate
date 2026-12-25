@@ -78,7 +78,7 @@ function drawPhones(autoconnect = false) {
     const name = NAMES[seat]!;
     if (role !== "human") return el("div", { class: "panel", "data-slot": slot }, [el("h3", {}, `Seat ${seat + 1}`), el("p", {}, ROLES[role])]);
     const query = new URLSearchParams({ slot, code, name, ...(autoconnect && { autoconnect: "1" }) });
-    return el("iframe", { src: `/phone/?${query}`, title: `Phone of ${name}`, "data-slot": slot });
+    return el("iframe", { src: `./phone/?${query}`, title: `Phone of ${name}`, "data-slot": slot });
   }));
 }
 

@@ -2,7 +2,7 @@
 
 Reusable multiplayer monorepo extracted from a real-time shared-screen + phone-controller game. It ships with a minimal showcase game (**Signal & Roll**) so you can run, test, and replace the rules immediately.
 
-[Architecture](docs/research/ARCHITECTURE.md) · [Create a new game](docs/research/CREATE_A_GAME.md) · [Roadmap](docs/ROADMAP.md)
+[Architecture](docs/research/ARCHITECTURE.md) · [Create a new game](docs/research/CREATE_A_GAME.md) · [Cloudflare Tunnel](docs/research/CLOUDFLARE_TUNNEL.md) · [Roadmap](docs/ROADMAP.md)
 
 ## What is included
 
@@ -37,6 +37,7 @@ Open `http://localhost:3000/` for the main screen, or `http://localhost:3000/tab
 | `pnpm play` | Offline terminal runner (`pnpm play <scenario>`, `--as ana --bot ben:bold`) |
 | `pnpm play --online <CODE>` | Connects the terminal as a player phone (`--name`, `--url`, `--token`) |
 | `pnpm sim 1000 --players all --bots mixed` | Runs headless bot simulations and prints balance stats |
+| `pnpm tunnel` | Runs server + `cloudflared` tunnel for personal remote play ([guide](docs/research/CLOUDFLARE_TUNNEL.md)) |
 
 ## 1-Phone Dev Lab
 
@@ -74,7 +75,8 @@ pnpm start
 |---|---|
 | `PORT` | Server port (default `3000`) |
 | `HOST` | Bind address (default `0.0.0.0`; use `127.0.0.1` behind a local reverse proxy) |
-| `PUBLIC_URL` | External origin for QR codes (e.g. `https://game.example`) |
+| `PUBLIC_URL` | External origin (and optional subroute) for QR codes (e.g. `https://merlinroyer.com/play`) |
+| `BASE_PATH` | Optional subroute prefix (e.g. `/play`); inferred from `PUBLIC_URL` when omitted |
 | `LAN_HOST` | Override auto-detected LAN IPv4 address for home Wi-Fi QR codes |
 | `TRUST_PROXY` | Set to `1` only behind a proxy that overwrites `x-forwarded-for` |
 | `TLS_CERT`, `TLS_KEY` | Cert and key file paths for direct HTTPS without a proxy |
@@ -92,9 +94,11 @@ Built-in server protections:
 
 Rooms live in memory only; restarting the server ends active games.
 
-## Deploy on a custom subdomain
+## Deploy on a custom subdomain or subroute
 
-Yes, you can host games on a subdomain such as `game.merlinroyer.com` alongside a static portfolio at `merlinroyer.com`:
+For personal play with zero VPS, use the built-in Cloudflare Tunnel launcher — see [CLOUDFLARE_TUNNEL.md](docs/research/CLOUDFLARE_TUNNEL.md) for `https://merlinroyer.com/play`.
+
+For always-online hosting on a subdomain (such as `game.merlinroyer.com`) alongside a static portfolio:
 
 - Point a DNS `A`/`AAAA` or `CNAME` record for `<game>.merlinroyer.com` to a Node/Docker host that supports WebSockets (for example a single small VPS with Caddy for automatic HTTPS, or a PaaS like Fly.io or Railway).
 - Set `PUBLIC_URL=https://<game>.merlinroyer.com` and `TRUST_PROXY=1` (with `HOST=127.0.0.1` when the proxy runs on the same machine).

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { MAX_MESSAGE_BYTES } from "@game/protocol";
 import { WebSocket } from "ws";
-import { buildBaseUrl, buildJoinUrl, detectLanHost } from "./network.ts";
+import { basePathOf, buildBaseUrl, buildJoinUrl, detectLanHost, normalizeBasePath } from "./network.ts";
 import { isGame, openRoom, startServer, TestClient } from "./testing.ts";
 
 test("an oversized message gets an error, and a huge one closes only its own socket", async (t) => {
@@ -140,4 +140,68 @@ test("static serving protects paths and blocks /table in production", async (t) 
   const other = new WebSocket(`ws://127.0.0.1:${server.port}/other`);
   await once(other, "error");
   assert.equal((await get("/health")).status, 200);
+});
+
+test("network helpers and server support subroutes and cf-connecting-ip", async (t) => {
+  assert.equal(normalizeBasePath(""), "");
+  assert.equal(normalizeBasePath("/"), "");
+  assert.equal(normalizeBasePath("play/"), "/play");
+  assert.equal(normalizeBasePath("//games//signal///"), "/games/signal");
+  assert.equal(basePathOf({ publicUrl: "https://merlinroyer.com/play/" }), "/play");
+  assert.equal(basePathOf({ basePath: "/custom/", publicUrl: "https://merlinroyer.com/play" }), "/custom");
+  assert.equal(buildBaseUrl(3000, { lanHost: "192.168.1.4", basePath: "/play/" }), "http://192.168.1.4:3000/play");
+
+  const root = mkdtempSync(join(tmpdir(), "game-bp-sub-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  for (const app of ["phone", "screen"]) {
+    mkdirSync(join(root, app, "assets"), { recursive: true });
+    writeFileSync(join(root, app, "index.html"), `${app} subpage`);
+    writeFileSync(join(root, app, "assets/app.js"), `${app} subscript`);
+  }
+  writeFileSync(join(root, "secret.txt"), "secret");
+  const server = await startServer(t, {
+    basePath: "/play",
+    trustProxy: true,
+    wrongCodeBaseDelayMs: 40,
+    staticPhoneDir: join(root, "phone"),
+    staticScreenDir: join(root, "screen"),
+  });
+  const get = async (path: string) => {
+    const req = request({ port: server.port, path }).end();
+    const [res] = await once(req, "response");
+    return { status: res.statusCode, location: res.headers.location, body: (await res.toArray()).join("") };
+  };
+
+  assert.equal(server.basePath, "/play");
+  assert.equal((await get("/")).status, 302);
+  assert.equal((await get("/")).location, "/play/");
+  assert.equal((await get("/play")).location, "/play/");
+  assert.equal((await get("/play/phone?code=ABCD")).location, "/play/phone/?code=ABCD");
+  assert.equal((await get("/health")).status, 200);
+  assert.equal((await get("/play/health")).status, 200);
+  assert.equal((await get("/play/")).body, "screen subpage");
+  assert.equal((await get("/play/phone/?code=ABCD")).body, "phone subpage");
+  assert.equal((await get("/play/phone/assets/app.js")).body, "phone subscript");
+  assert.equal((await get("/play/table")).status, 404);
+  assert.equal((await get("/other")).status, 404);
+  assert.equal((await get("/play/..%2fsecret.txt")).status, 404);
+
+  const rootWs = new WebSocket(`ws://127.0.0.1:${server.port}/ws`);
+  await once(rootWs, "error");
+
+  const cfWs = new WebSocket(`ws://127.0.0.1:${server.port}/play/ws`, { headers: { "cf-connecting-ip": "198.51.100.9" } });
+  const cfOther = new WebSocket(`ws://127.0.0.1:${server.port}/play/ws`, { headers: { "cf-connecting-ip": "198.51.100.10" } });
+  await Promise.all([once(cfWs, "open"), once(cfOther, "open")]);
+  t.after(() => { cfWs.close(); cfOther.close(); });
+
+  const guess = async (ws: WebSocket) => {
+    const start = performance.now();
+    ws.send(JSON.stringify({ type: "join", code: "AAAA", name: "Eve" }));
+    const [msg] = await once(ws, "message");
+    assert.equal(JSON.parse(String(msg)).reason, "Room not found");
+    return performance.now() - start;
+  };
+  assert.ok((await guess(cfWs)) >= 35);
+  assert.ok((await guess(cfWs)) >= 75);
+  assert.ok((await guess(cfOther)) < 120);
 });

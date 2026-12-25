@@ -29,6 +29,15 @@ export type Link = {
 
 const MAX_RECONNECT_MS = 5000;
 
+/** Resolves a relative WebSocket path (e.g. `"ws"` or `"../ws"`) against the current page URL. */
+export function resolveWsUrl(relative: string, base: string): string {
+  const url = new URL(relative, base);
+  url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+  url.search = "";
+  url.hash = "";
+  return url.toString();
+}
+
 function pickStorage(kind: LinkStorage): Storage | undefined {
   try {
     return kind === "session" ? globalThis.sessionStorage : globalThis.localStorage;

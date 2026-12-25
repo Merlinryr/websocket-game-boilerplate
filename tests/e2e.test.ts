@@ -398,3 +398,26 @@ test("FR/EN i18n QR handoff and zero horizontal overflow at 360px", LIMIT, async
   assert.match(await screen.getByTestId("final-scores").innerText(), /Scores finaux/);
   assert.deepEqual(errors, []);
 });
+
+test("production server works end-to-end on a subroute (/play)", LIMIT, async (t) => {
+  const { open, errors } = openPages(t);
+  const server = await createGameServer({ devMode: false, port: 0, host: "127.0.0.1", basePath: "/play", trustProxy: true });
+  t.after(() => server.close());
+  const base = urlOf(server);
+
+  const screen = await open(`${base}/play`);
+  assert.match(screen.url(), /\/play\/$/);
+  const code = await screen.getByTestId("room-code").innerText();
+  await screen.locator("#board .lobby svg").waitFor();
+  assert.ok((await screen.getByTestId("join-url").innerText()).endsWith(`/play/phone/?code=${code}&lang=en`));
+
+  const phone = await open(`${base}/play/phone/?code=${code}`);
+  await phone.getByTestId("join-name").fill("Ana");
+  await phone.getByTestId("join-submit").click();
+  await phone.getByTestId("lobby-view").waitFor();
+
+  await screen.getByTestId("add-bot-random").click();
+  await screen.getByTestId("start-btn").click();
+  await phone.getByTestId("discuss-view").waitFor();
+  assert.deepEqual(errors, []);
+});
