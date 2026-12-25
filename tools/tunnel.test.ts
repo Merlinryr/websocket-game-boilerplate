@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { buildCloudflaredArgs, extractQuickUrl, parseTunnelArgs } from "./tunnel.ts";
+import { buildCloudflaredArgs, extractQuickUrl, parseTunnelArgs, withSavedToken } from "./tunnel.ts";
 
 test("parseTunnelArgs defaults to quick mode without a subroute", () => {
   const cfg = parseTunnelArgs([], {});
@@ -43,4 +43,8 @@ test("extractQuickUrl parses trycloudflare URLs from output chunks", () => {
     "https://cool-game-123.trycloudflare.com",
   );
   assert.equal(extractQuickUrl("no url here"), undefined);
+});
+
+test("withSavedToken keeps a token that is already set", () => {
+  assert.equal(withSavedToken({ CF_TUNNEL_TOKEN: "tok" }).CF_TUNNEL_TOKEN, "tok");
 });

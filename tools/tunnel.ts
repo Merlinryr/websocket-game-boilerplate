@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -29,6 +29,17 @@ Options:
   --dev             Run Vite dev server instead of built dist/
   --port <port>     Local port (default: 3000; env: PORT)
   -h, --help        Show this help`;
+
+/** Editors opened before the token was saved do not pass it on, so read the Windows user variable itself. */
+export function withSavedToken(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  if (env.CF_TUNNEL_TOKEN || process.platform !== "win32") return env;
+  try {
+    const out = execFileSync("reg", ["query", "HKCU\\Environment", "/v", "CF_TUNNEL_TOKEN"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+    return { ...env, CF_TUNNEL_TOKEN: /REG_\w+\s+(\S+)/.exec(out)?.[1] };
+  } catch {
+    return env;
+  }
+}
 
 export function parseTunnelArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): TunnelConfig {
   const { values } = parseArgs({
@@ -112,7 +123,7 @@ async function waitForQuickUrl(child: ChildProcess, timeoutMs = 15_000): Promise
 }
 
 async function main() {
-  const config = parseTunnelArgs(process.argv.slice(2));
+  const config = parseTunnelArgs(process.argv.slice(2), withSavedToken());
   if (config.help) {
     console.log(HELP);
     return;
