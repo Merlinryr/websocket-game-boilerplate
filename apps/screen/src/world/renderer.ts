@@ -3,6 +3,7 @@ import { createBloom, createGpuTimer, createGrade } from "hephaestos-core/passes
 import type { SceneContext } from "hephaestos-core/shell";
 import { bindGroup, bufferFrom, fullscreenPass, fullscreenUvVS, groupLayout } from "hephaestos-core/utils";
 import backdrop from "./backdrop.wgsl?raw";
+import { createCamera } from "./camera.ts";
 import type sceneFile from "./scene.json";
 
 export const steps = ["Backdrop", "Bloom"] as const;
@@ -40,6 +41,7 @@ export function renderWorld(ctx: SceneContext, world: World, graph: Graph) {
   let spareView: GPUTextureView;
   let aspect = 1;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const camera = createCamera();
 
   own(() => {
     for (const tex of textures) tex.destroy();
@@ -65,7 +67,8 @@ export function renderWorld(ctx: SceneContext, world: World, graph: Graph) {
     grade.resize(w, h);
   }
 
-  function draw(_dt: number, time: number) {
+  function draw(dt: number, time: number) {
+    camera.step(dt, reduced.matches);
     const b = settings.backdrop;
     const now = performance.now();
     const remain = world.beatDuration > 0 ? Math.max(0, (world.beatEnd - now) / world.beatDuration) : 0;

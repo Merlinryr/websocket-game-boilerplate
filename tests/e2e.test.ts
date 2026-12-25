@@ -287,6 +287,13 @@ test("Dev Lab jumps across presets and sends a bot whisper", LIMIT, async (t) =>
   await screen.getByTestId("jump-game-over").click();
   await phone.getByTestId("over-view").waitFor();
   await screen.getByTestId("final-scores").waitFor();
+  await screen.getByTestId("dev-copy").click();
+  await screen.getByTestId("dev-snapshot").waitFor({ state: "visible" });
+  const snap = JSON.parse(await screen.getByTestId("dev-snapshot").innerText());
+  assert.equal(snap.code, code);
+  assert.equal(typeof snap.seed, "number");
+  assert.equal(snap.view.phase.at, "over");
+  assert.ok(Array.isArray(snap.logEvents));
   assert.deepEqual(errors, []);
 });
 

@@ -1,6 +1,6 @@
 import {
   applyDocumentLang, createLink, detectLang, formatError, getMessages, saveLang,
-  type ErrorCode, type ErrorParams, type GameEvent, type GameView, type Lang, type Link, type LinkStatus, type LinkStorage, type Messages, type PlayerId, type ServerMessage,
+  type ErrorCode, type ErrorParams, type GameEvent, type GameView, type Lang, type Link, type LinkStatus, type LinkStorage, type LobbyView, type Messages, type PlayerId, type ServerMessage, type TimerMode,
 } from "@game/protocol";
 import { playSound } from "@game/ui";
 import { button } from "./components/atoms/button.ts";
@@ -17,6 +17,17 @@ import { diffViews } from "./utils/boardDiff.ts";
 import { formatCountdown, formatEvent } from "./utils/format.ts";
 
 export type ViewMessage = Extract<ServerMessage, { type: "view" }>;
+export type DebugSnapshot = {
+  capturedAt: string;
+  code: string;
+  seed?: number;
+  paused: boolean;
+  timerMode?: TimerMode;
+  timeLeftMs?: number;
+  inactive?: PlayerId[];
+  view?: LobbyView | GameView;
+  logEvents: GameEvent[];
+};
 type Options = {
   board: HTMLElement;
   storageKey: string;
@@ -28,7 +39,7 @@ type Options = {
 };
 
 /** Connects one main screen session and draws inside `board`. Shared by `/` and `/table`. */
-export function startScreen({ board, storageKey, storage = "local", broadcast = false, onView, onBeat }: Options): Link["send"] {
+export function startScreen({ board, storageKey, storage = "local", broadcast = false, onView, onBeat }: Options): { send: Link["send"]; getSnapshot: () => DebugSnapshot } {
   let lang: Lang = detectLang();
   let t = getMessages(lang);
   let lastMsg: ViewMessage | undefined;
@@ -193,5 +204,18 @@ export function startScreen({ board, storageKey, storage = "local", broadcast = 
     onView(msg, code, t);
   }
 
-  return link.send;
+  return {
+    send: link.send,
+    getSnapshot: () => ({
+      capturedAt: new Date().toISOString(),
+      code,
+      ...(lastMsg?.devSeed !== undefined && { seed: lastMsg.devSeed }),
+      paused: lastMsg?.paused ?? false,
+      ...(lastMsg?.timerMode && { timerMode: lastMsg.timerMode }),
+      ...(lastMsg?.timeLeftMs !== undefined && { timeLeftMs: lastMsg.timeLeftMs }),
+      ...(lastMsg?.inactive && { inactive: lastMsg.inactive }),
+      ...(lastMsg && { view: lastMsg.view }),
+      logEvents: [...logEvents],
+    }),
+  };
 }

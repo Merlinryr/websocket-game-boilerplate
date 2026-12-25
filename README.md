@@ -47,6 +47,7 @@ Run `pnpm dev`, open `http://localhost:3000/`, join seat 0 from your phone (or `
 - **Expire Step Now**: throws pending held dice, finishes the current beat, or expires the current phase.
 - **Send Bot Whisper to Seat 0**: sends a private whisper during Discuss.
 - **Jump to Any Step / Load Scenario**: opens a preset or replays a file from `scenarios/`.
+- **Copy Debug Snapshot**: dumps room code, dev seed, timer mode, current view, and event log as JSON (copies to clipboard when available and displays it in a selectable box).
 - **New Room**: removes bots and returns connected humans to the lobby.
 
 `/table` and all `dev_*` messages exist only when `devMode` is true (`pnpm dev`).
@@ -90,3 +91,11 @@ Built-in server protections:
 - Reverse proxies must replace `x-forwarded-for` (`$remote_addr` in nginx, not `$proxy_add_x_forwarded_for`).
 
 Rooms live in memory only; restarting the server ends active games.
+
+## Deploy on a custom subdomain
+
+Yes, you can host games on a subdomain such as `game.merlinroyer.com` alongside a static portfolio at `merlinroyer.com`:
+
+- Point a DNS `A`/`AAAA` or `CNAME` record for `<game>.merlinroyer.com` to a Node/Docker host that supports WebSockets (for example a single small VPS with Caddy for automatic HTTPS, or a PaaS like Fly.io or Railway).
+- Set `PUBLIC_URL=https://<game>.merlinroyer.com` and `TRUST_PROXY=1` (with `HOST=127.0.0.1` when the proxy runs on the same machine).
+- Static-only hosts (GitHub Pages, plain CDN buckets) cannot run stateful WebSocket rooms.

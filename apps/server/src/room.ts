@@ -85,6 +85,7 @@ export class Room {
   private config = DEFAULT_CONFIG;
   private timerMode: TimerMode = "normal";
   private pausedByScreen = false;
+  private seed: number | undefined;
   private clock: Clock | undefined;
   private botTimer: NodeJS.Timeout | undefined;
 
@@ -265,6 +266,7 @@ export class Room {
       ...(timed && { timeLeftMs: this.timeLeft() }),
       paused, timerMode,
       inactive: this.inactive,
+      ...(this.options.dev && this.seed !== undefined && { devSeed: this.seed }),
       ...this.options.dev,
     });
   }
@@ -337,11 +339,12 @@ export class Room {
     this.wakeBots();
   }
 
-  private begin(start: State) {
+  private begin(start: State, initialSeed = start.rng) {
     const state = { ...start, inactive: this.inactive };
     this.stopClock();
     clearTimeout(this.botTimer);
     this.pausedByScreen = false;
+    this.seed = initialSeed;
     this.game = { mode: "playing", state, shown: state, beats: [] };
     this.openPhase();
   }
@@ -514,7 +517,8 @@ export class Room {
     if (this.seats.length < MIN_PLAYERS) {
       return err("playerCountRange", `The game needs ${MIN_PLAYERS} to ${MAX_PLAYERS} players`, { min: MIN_PLAYERS, max: MAX_PLAYERS });
     }
-    this.begin(newGame(this.seats.map(({ name }) => name), this.options.seed ?? randomSeed(), this.config));
+    const seed = this.options.seed ?? randomSeed();
+    this.begin(newGame(this.seats.map(({ name }) => name), seed, this.config), seed);
   }
 
   private restart(toLobby = false): CodedError | undefined {
@@ -530,6 +534,7 @@ export class Room {
     this.stopClock();
     clearTimeout(this.botTimer);
     this.pausedByScreen = false;
+    this.seed = undefined;
     this.game = { mode: "lobby" };
     this.broadcast();
   }

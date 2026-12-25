@@ -25,7 +25,7 @@ Follow this checklist to replace the starter **Signal & Roll** rules with your o
 4. `server.test.ts`: update fixtures to match your new phases, messages, and secret invariants.
 
 ## 4. Build the main screen (`apps/screen/src/`)
-1. **3D / 2D rendering (`apps/screen/src/world/`)**: extend `backdrop.wgsl` and `renderer.ts` with your passes (keeping `#board` strictly for crisp HTML overlays and lobby UI). Add new stage names and default settings to `scene.json`, and expose matching controls in `debug.ts` so `/?debug` tunes them live.
+1. **3D / 2D rendering (`apps/screen/src/world/`)**: extend `backdrop.wgsl` and `renderer.ts` with your passes (keeping `#board` strictly for crisp HTML overlays and lobby UI). Use `createCamera` (`camera.ts`) for damped orbit/focus and `project()` + `placeMarker()` to pin labels inside `#markers`. Add new stage names and default settings to `scene.json`, and expose matching controls in `debug.ts` so `/?debug` tunes them live.
 2. `components/molecules/rulesConfig.ts`: expose your `GameConfig` fields in the lobby.
 3. `components/organisms/gameBoard.ts`: render public table state and final scores.
 4. `components/organisms/beatBanner.ts`: animate each `GameEvent` beat.

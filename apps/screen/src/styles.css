@@ -16,6 +16,16 @@
   pointer-events: none;
 }
 
+#gpu, #markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+#markers {
+  container-type: size;
+}
+
 .hph-root {
   z-index: 45;
 }
@@ -220,6 +230,20 @@
   font-size: 0.88rem;
   color: var(--muted);
   margin-top: 0.25rem;
+}
+
+.dev-snapshot {
+  max-height: 180px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-all;
 }
 
 @media (max-width: 780px) {

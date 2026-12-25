@@ -112,8 +112,10 @@ sequenceDiagram
 - Production server blocks `/table`, refuses `dev_*` messages, disables deterministic `create.seed`, and rejects static path traversal.
 
 ### 8. Hephaestos WebGPU stage (`apps/screen/src/world/`)
-- `#stage` sits behind `#board` (`pointer-events: none`) and is mounted by `mountWorld` (`world.ts`) via `hephaestos-core/shell`.
-- `scene.json` declares the render graph stages (`Backdrop`, `Bloom`) and tunable settings parsed by `parseGraph`.
+- `#stage` sits behind `#board` (`pointer-events: none`) and contains separate `#gpu` and `#markers` (`container-type: size`) layers so WebGPU fallback never clears DOM markers.
+- `world.ts` mounts `#gpu` via `hephaestos-core/shell`; `scene.json` declares the render graph stages (`Backdrop`, `Bloom`) and tunable settings parsed by `parseGraph`.
+- `camera.ts` provides a zero-dependency damped orthographic orbit/focus camera (`createCamera`), shared uniform `basis()`, `project(x, y, z, w, h)` world-to-DOM projection, opt-in pointer drag (`attachPointer`), and `placeMarker()`.
 - `renderer.ts` manages HDR `rgba16float` targets, `createBloom`, `createGrade`, `prefers-reduced-motion`, full resource disposal via `ctx.own`, and optional GPU pass timings (`createGpuTimer` when `?debug` is present).
 - `debug.ts` uses `hephaestos-core/debug` (`configure`) and loads lazily only when the URL contains `?debug`.
-- When WebGPU is unavailable or a shader/uncaptured error occurs, `#stage` falls back/destroys cleanly without affecting `#board`.
+- In dev mode, `Room` includes `devSeed` on views so Dev Lab's **Copy Debug Snapshot** exports room code, seed, config, view, and event log.
+- When WebGPU is unavailable or a shader/uncaptured error occurs, `#gpu` falls back/destroys cleanly without affecting `#markers` or `#board`.

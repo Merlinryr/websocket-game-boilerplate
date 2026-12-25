@@ -32,7 +32,7 @@ const count = el("select", {
 }, counts.map((n) => el("option", { value: n, selected: n === seats.length }, String(n))));
 const start = button("Start Game", "table-start", () => send({ type: "start" }), { class: "btn-primary", disabled: true });
 
-const send = startScreen({
+const { send, getSnapshot } = startScreen({
   board,
   storageKey: "game-table-screen",
   storage: "session",
@@ -46,7 +46,7 @@ const send = startScreen({
     syncBots();
   },
 });
-const panel = devPanel(send, "Timers and steps");
+const panel = devPanel(send, "Timers and steps", getSnapshot);
 panel.node.open = true;
 
 function updateStart() {

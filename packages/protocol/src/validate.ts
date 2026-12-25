@@ -185,6 +185,7 @@ const serverShapes: Shapes<ServerMessage> = {
     paused: boolean,
     timerMode: optional(timerMode),
     inactive: optional(list(playerId)),
+    devSeed: optional(integer()),
     devPresets: optional(list(object<DevPresetInfo>({ id: string, label: string }))),
     scenarios: optional(list(string)),
   },

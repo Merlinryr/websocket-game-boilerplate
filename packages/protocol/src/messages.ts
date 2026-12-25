@@ -51,6 +51,7 @@ export type ServerMessage =
       /** Players away past the grace window: the server plays safe defaults for them. */
       inactive?: PlayerId[];
       /** Populated only in dev mode. */
+      devSeed?: number;
       devPresets?: DevPresetInfo[];
       scenarios?: string[];
     }

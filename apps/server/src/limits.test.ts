@@ -90,8 +90,8 @@ test("join URL uses publicUrl or LAN host", async (t) => {
 test("production refuses dev messages inside and outside a room", async (t) => {
   const server = await startServer(t);
   const { screen } = await openRoom(server, ["Zoe"]);
-  const { devPresets, scenarios } = await screen.next("view");
-  assert.deepEqual([devPresets, scenarios], [undefined, undefined]);
+  const { devSeed, devPresets, scenarios } = await screen.next("view");
+  assert.deepEqual([devSeed, devPresets, scenarios], [undefined, undefined, undefined]);
   for (const client of [screen, new TestClient(server)]) {
     await client.send({ type: "dev_jump", preset: "choose" });
     assert.equal((await client.next("error")).reason, "Dev mode is disabled");
